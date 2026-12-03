@@ -11,6 +11,16 @@ uphill. Outputs include position, speed, acceleration, equivalent drive/brake fo
 road load. The initial state is at zero position and rest. Set `useThirtyMinutePower=true` to
 use the 30-minute power rating in place of peak power.
 
+The translational model uses an MSL `Mass` driven by an MSL `Sources.Force`. The force source
+and the absolute position, speed, and acceleration sensors share `mass.flange_a`; `mass.flange_b`
+is left unconnected, so it has zero external force flow; it is not itself a ground connection.
+The force source uses its default `useSupport=false`, which internally references translational
+ground. A positive force-source input applies force in the positive flange direction and therefore
+produces positive acceleration. The source input is the existing net force, except that negative
+net force is clamped to zero when speed is already zero or lower. This keeps the vehicle forward-only
+while allowing it to stop at a positive position: it is an acceleration/force clamp, not an
+absolute-position hard stop.
+
 ## Specifications and assumptions
 
 BMW publishes 345 kW peak system power and 645 Nm system torque for the i3 50 xDrive. The

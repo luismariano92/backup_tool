@@ -42,6 +42,14 @@ model LongitudinalVehicle
   Modelica.Units.SI.Position positionState(start=0, fixed=true);
   Modelica.Units.SI.Velocity speedState(start=0, fixed=true);
 protected
+  Modelica.Mechanics.Translational.Components.Mass mass(
+    m=max(vehicleMass, Modelica.Constants.small),
+    s(start=0, fixed=true),
+    v(start=0, fixed=true));
+  Modelica.Mechanics.Translational.Sources.Force forceSource;
+  Modelica.Mechanics.Translational.Sensors.PositionSensor positionSensor;
+  Modelica.Mechanics.Translational.Sensors.SpeedSensor speedSensor;
+  Modelica.Mechanics.Translational.Sensors.AccSensor accelerationSensor;
   Real acceleratorCommand;
   Real brakeCommand;
   Modelica.Units.SI.Power availableWheelPower;
@@ -49,6 +57,7 @@ protected
   Modelica.Units.SI.Force aerodynamicForce;
   Modelica.Units.SI.Force gradeForce;
   Modelica.Units.SI.Force netForce;
+  Modelica.Units.SI.Force effectiveForce;
 equation
   acceleratorCommand = min(1, max(0, accelerator));
   brakeCommand = min(1, max(0, brake));
@@ -66,11 +75,16 @@ equation
   gradeForce = vehicleMass * gravity * sin(grade);
   roadLoad = rollingForce + aerodynamicForce + gradeForce;
   netForce = driveForce - brakeForce - roadLoad;
+  effectiveForce = if speed <= 0 and netForce < 0 then 0 else netForce;
 
-  der(positionState) = speedState;
-  der(speedState) = if speedState <= 0 and netForce < 0 then
-    0 else netForce / max(vehicleMass, Modelica.Constants.small);
-  position = positionState;
-  speed = speedState;
-  acceleration = der(speedState);
+  forceSource.f = effectiveForce;
+  connect(forceSource.flange, mass.flange_a);
+  connect(positionSensor.flange, mass.flange_a);
+  connect(speedSensor.flange, mass.flange_a);
+  connect(accelerationSensor.flange, mass.flange_a);
+  positionState = positionSensor.s;
+  speedState = speedSensor.v;
+  position = positionSensor.s;
+  speed = speedSensor.v;
+  acceleration = accelerationSensor.a;
 end LongitudinalVehicle;
