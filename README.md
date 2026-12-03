@@ -79,6 +79,11 @@ checks for due jobs every 30 seconds. Only one backup job (manual or scheduled) 
   directory structure.
 - To force a full re-upload, delete the state file.
 
+## Modelica vehicle model
+
+The standalone [BMW i3 50 xDrive longitudinal Modelica package](modelica/README.md) includes a
+runnable Dymola example and documents its published inputs, explicit assumptions, and limitations.
+
 ## Scripts
 
 | Command | Description |
@@ -189,6 +194,9 @@ backup-tool/
     scheduler.test.ts   # Scheduler tests
     manifest.test.ts    # Manifest tests
     webdav.test.ts      # WebDAV client tests
+  modelica/
+    README.md           # BMW i3 50 xDrive model documentation
+    BMWi3Longitudinal/  # Dymola-compatible Modelica package and example
   backup.config.example.json
   tsconfig.json         # Server build config
   tsconfig.client.json  # Client build config
